@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Drink Water!</title>
+    <link rel="stylesheet" href="static/streakstyle.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="nav-left">
+            <a href="/">HOME</a>
+        </div>
+            <nav>
+                <a href="notification">NOTIFICATION</a>
+                <a href="pet">PET</a>
+                <a href="streak">STREAK</a>
+            </nav>
+        </div>
+    </header>
+
+    <header>
+        <h1 class="title">STREAK</h1>
+    </header>
+    <p>Log how much water you drink each time:</p>
+    <input type="number" id="waterAmount" placeholder="ml">
+    <button onclick="logWater()">Log Water</button>
+
+    <div id="progress">
+        <div id="fill"></div>
+    </div>
+
+    <div id="streak">Current Streak: 0</div>
+    <script>
+        // global variables
+        let waterLogs = []; // stores water intake logs
+        let streak = 0; // counts how many hourly targets are met
+        let lastStreakTime = null; // timestamp of last streak increase --> need this as otherwise streak would keep increasing
+        const targetPerHour = 125; // hourly water goal (ml)
+        const testInterval = 10 * 1000 // time for testing CHANGE LATER
+
+
+        function logWater() {
+            const amountInput = document.getElementById('waterAmount'); // takes the value the user typed in
+            const amount = parseInt(amountInput.value); // converts to number
+            if (!amount || amount <= 0) { // checks for invalid input
+                alert("Enter a valid water amount!");
+                return;
+            }
+
+            const now = new Date();
+            waterLogs.push({ timestamp: now, amount }); // adds the current time and amount to waterLogs
+
+            checkStreak(); // checks if streak is met
+            updateProgress(); // updates progress bar
+            amountInput.value = ""; // clears input field
+        }
+
+        function checkStreak() {
+            const now = new Date();
+            const oneHourAgo = new Date(now.getTime() - testInterval); // calculates time window
+
+
+            // sum water logged in the last hour (only entries in time interval)
+            const recentLogs = waterLogs.filter(log => new Date(log.timestamp) > oneHourAgo);
+            const total = recentLogs.reduce((sum, log) => sum + log.amount, 0);
+
+            // increase streak if target met + hasnt been counted this horu
+            if (total >= targetPerHour) {
+                if (!lastStreakTime || new Date(lastStreakTime) <= oneHourAgo) {
+                    streak ++; // increase by 1
+                    lastStreakTime = now;
+                    document.getElementById('streak').innerText = `Current Streak: ${streak}`; //updates streak text
+                    alert("Congrats! Hourly target reached. Streak increased!"); // alert
+                }
+            }
+        }
+
+        function updateProgress() {
+            const now = new Date(); // gets current time
+            const oneHourAgo = new Date(now.getTime() - testInterval); // calculates time interval
+            const recentLogs = waterLogs.filter(log => new Date(log.timestamp) > oneHourAgo); // filter logs in that window --> only selects water entries that happened in that time period
+            const total = recentLogs.reduce((sum, log) => sum + log.amount, 0); // sums water amounts
+            const fillPercent = Math.min((total / targetPerHour) * 100, 100); // calculates percentage of targetperhour
+            document.getElementById('fill').style.width = fillPercent + "%"; // sets the width of fill to that
+        }
+        setInterval(updateProgress, 1000); // updates every 10s
+    </script>
+</body>
+</html>

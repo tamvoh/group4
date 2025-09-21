@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Drink Water!</title>
+    <link rel="stylesheet" href="static/homepagestyle.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="nav-left">
+            <a href="/">HOME</a>
+        </div>
+            <nav>
+                <a href="notification">NOTIFICATION</a>
+                <a href="pet">PET</a>
+                <a href="streak">STREAK</a>
+            </nav>
+        </div>
+    </header>
+
+    <header>
+        <h1 class="title">PET</h1>
+    </header>
+
+    <div class="img">
+        <img id="petImage" src="/static/images/normal_cat.PNG" alt="Normal Cat" style="width:500px;height:500px;">
+    </div>
+
+    <input type="text" name="TextBox" id="TextBox" value="0 ml" readonly/>
+    <input type="button" id="AddButton" value="I drank 50 ml!"/>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            let lastDrinkTime = Date.now(); // track last time user drank
+            let drinkLog = [];
+            let counter = 0; // ml counter
+
+            $('#AddButton').click( function() {
+                let now = Date.now()
+                counter = parseInt($('#TextBox').val()) || 0;
+                counter += 50 ;
+
+                // save the drink
+                drinkLog.push({ time: now, amount: 50 }); // stores { time, amount }
+
+                // Remove drinks older than 1 hour from log
+                drinkLog = drinkLog.filter(d => (now - d.time) <= 3600 * 1000) // only want to check how much they've dunk in an hour
+
+                $('#TextBox').val(counter + " ml");
+
+                updatePetImage();
+            });
+
+            function updatePetImage() {
+                let now = Date.now();
+
+                // calculate total drunk in last hour eg 50 + 50 + 50 if the button was clicked 3x
+                let lastHourIntake = drinkLog
+                    .filter(d => (now - d.time) <= 10 * 1000)
+                    .reduce((sum, d) => sum + d.amount, 0);
+
+                // time since last drink
+                let timeSinceLast = (drinkLog.length > 0)
+                ? (now - drinkLog[drinkLog.length -1].time) / 1000
+                : Infinity; // in case the user never clicked
+
+                if (timeSinceLast >= 10) {
+                    $('#petImage').attr('src', '/static/images/very_thirsty_cat.PNG');
+                } else if (timeSinceLast >= 5) {
+                    $('#petImage').attr('src', '/static/images/thirsty_cat.PNG');
+                } else if (lastHourIntake >= 100) {
+                    $('#petImage').attr('src', '/static/images/amazing_cat.PNG');
+                } else if (lastHourIntake >= 50) {
+                    $('#petImage').attr('src', '/static/images/happy_cat.PNG');
+                } else {
+                    $('#petImage').attr('src', '/static/images/normal_cat.PNG');
+                }
+            }
+
+            // check if the cat should be thirsty
+            setTimeout(() => {
+                setInterval(updatePetImage, 100);
+            }, 3000);
+        });
+    </script>
+
+</body>
+</html>

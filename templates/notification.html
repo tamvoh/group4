@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Drink Water!</title>
+    <link rel="stylesheet" href="static/homepagestyle.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="nav-left">
+            <a href="/">HOME</a>
+        </div>
+            <nav>
+                <a href="notification">NOTIFICATION</a>
+                <a href="pet">PET</a>
+                <a href="streak">STREAK</a>
+            </nav>
+        </div>
+    </header>
+
+    <header>
+        <h1 class="title">NOTIFICATION</h1>
+    </header>
+    <audio id="water-audio">
+        <source src="/static/sound_effects/drinkwater.mp3"
+                type="audio/mp3">
+    </audio>
+
+
+    <script>
+        // get the audio element
+        const audio = document.getElementById("water-audio");
+
+        // pop up message code
+        function showWaterMessage() {
+            alert("Drink water!");
+        }
+
+        // function to play the sound + push notification
+        function playWaterReminder() {
+            audio.play().catch(err => console.log("Autoplay blocked, user needs to interact first:", err));
+
+            showWaterMessage();
+        }
+
+        // Start playing immediately once
+
+        playWaterReminder();
+
+        // repeat every hour (3600000 ms)
+        setInterval(playWaterReminder, 10000);
+
+    </script>
+
+</body>
+</html>
